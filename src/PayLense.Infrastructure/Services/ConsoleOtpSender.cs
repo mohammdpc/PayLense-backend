@@ -4,9 +4,7 @@ using PayLense.Domain.Enums;
 
 namespace PayLense.Infrastructure.Services;
 
-/// Mock للتطوير: بيطبع الـ OTP في الـ Console بدل ما يبعته فعلاً.
-/// لما تربط SMS/Email provider حقيقي، اعمل implementation جديد لـ IOtpSender
-/// وبدّله في DependencyInjection.cs. وامسح الـ logging ده في الـ production.
+
 public class ConsoleOtpSender : IOtpSender
 {
     private readonly ILogger<ConsoleOtpSender> _logger;

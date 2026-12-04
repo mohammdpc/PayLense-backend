@@ -5,7 +5,7 @@ public static class CardValidator
     public static string Normalize(string number) =>
         new string(number.Where(char.IsDigit).ToArray());
 
-    // Luhn algorithm
+    
     public static bool IsValidNumber(string digits)
     {
         if (digits.Length < 13 || digits.Length > 19) return false;

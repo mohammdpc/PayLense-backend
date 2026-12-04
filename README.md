@@ -66,3 +66,15 @@ dotnet ef database update --project src/PayLense.Infrastructure --startup-projec
 ```powershell
 Update-Database
 ```
+
+
+---
+
+## ملاحظات التشغيل (محدّث)
+
+- **الداتابيز مش بتتعمل تلقائي** عند تشغيل الباك. شغّل يدوي:
+  `dotnet ef database update --project src/PayLense.Infrastructure --startup-project src/PayLense.API`
+- **migration واحدة بس:** `InitialCreate`.
+- **الـ OTP:** كود عشوائي بيتبعت على الإيميل عن طريق SMTP (`Otp:Sender=Smtp`). لازم تظبط section `Email` (Host/Port/EnableSsl/Username/Password/FromEmail) وإلا الباك مش هيشتغل (بيرمي error واضح عند التشغيل). على Azure: App Settings بالشكل `Email__Host` و`Email__Password`... إلخ. في Development الكود بيتطبع في الـ console.
+- التحقق من التليفون متعطّل (`Otp:RequirePhoneVerification=false`) لأن مفيش SMS provider.
+- توثيق الـ endpoints: `docs/API_ENDPOINTS.md`.

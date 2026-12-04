@@ -5,13 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace PayLense.Infrastructure.Persistence.Migrations
 {
-    /// <inheritdoc />
     public partial class CompleteEasyPaySchema : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // 1. Update AspNetUsers (Users) columns
             migrationBuilder.AddColumn<bool>(
                 name: "IsActive",
                 table: "AspNetUsers",
@@ -46,7 +43,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                 nullable: false,
                 defaultValueSql: "SYSUTCDATETIME()");
 
-            // 2. Create FinancialAccounts
             migrationBuilder.CreateTable(
                 name: "FinancialAccounts",
                 columns: table => new
@@ -69,7 +65,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 3. Update BankCards with EasyPay schema columns
             migrationBuilder.AddColumn<Guid>(
                 name: "AccountId",
                 table: "BankCards",
@@ -139,7 +134,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                 principalColumn: "AccountId",
                 onDelete: ReferentialAction.Restrict);
 
-            // 4. UserContactMethods
             migrationBuilder.CreateTable(
                 name: "UserContactMethods",
                 columns: table => new
@@ -167,7 +161,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 5. AuthenticationChallenges
             migrationBuilder.CreateTable(
                 name: "AuthenticationChallenges",
                 columns: table => new
@@ -193,7 +186,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 6. ContactVerificationChallenges
             migrationBuilder.CreateTable(
                 name: "ContactVerificationChallenges",
                 columns: table => new
@@ -226,7 +218,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 7. LoginSessions
             migrationBuilder.CreateTable(
                 name: "LoginSessions",
                 columns: table => new
@@ -252,7 +243,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 8. PhoneChangeRequests
             migrationBuilder.CreateTable(
                 name: "PhoneChangeRequests",
                 columns: table => new
@@ -285,7 +275,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 9. EmailChangeRequests
             migrationBuilder.CreateTable(
                 name: "EmailChangeRequests",
                 columns: table => new
@@ -318,7 +307,7 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 10. AppSettings
+            
             migrationBuilder.CreateTable(
                 name: "AppSettings",
                 columns: table => new
@@ -341,7 +330,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 11. AuditLogs
             migrationBuilder.CreateTable(
                 name: "AuditLogs",
                 columns: table => new
@@ -367,7 +355,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.SetNull);
                 });
 
-            // 12. Categories
             migrationBuilder.CreateTable(
                 name: "Categories",
                 columns: table => new
@@ -384,7 +371,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_Categories", x => x.CategoryId);
                 });
 
-            // 13. Transactions
             migrationBuilder.CreateTable(
                 name: "Transactions",
                 columns: table => new
@@ -451,7 +437,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.SetNull);
                 });
 
-            // 14. LedgerEntries
             migrationBuilder.CreateTable(
                 name: "LedgerEntries",
                 columns: table => new
@@ -484,7 +469,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 15. TransactionStatusHistory
             migrationBuilder.CreateTable(
                 name: "TransactionStatusHistory",
                 columns: table => new
@@ -541,7 +525,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 17. DelayedSends
             migrationBuilder.CreateTable(
                 name: "DelayedSends",
                 columns: table => new
@@ -563,7 +546,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 18. MoneyRequests
             migrationBuilder.CreateTable(
                 name: "MoneyRequests",
                 columns: table => new
@@ -612,7 +594,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            // 19. SpendingLimits
             migrationBuilder.CreateTable(
                 name: "SpendingLimits",
                 columns: table => new
@@ -647,7 +628,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            // 20. AutomatedSends
             migrationBuilder.CreateTable(
                 name: "AutomatedSends",
                 columns: table => new
@@ -712,7 +692,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.SetNull);
                 });
 
-            // 21. AutomatedSendRuns
             migrationBuilder.CreateTable(
                 name: "AutomatedSendRuns",
                 columns: table => new
@@ -743,7 +722,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            // 22. Bills
             migrationBuilder.CreateTable(
                 name: "Bills",
                 columns: table => new
@@ -786,7 +764,7 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.SetNull);
                 });
 
-            // 23. BillParticipants
+            
             migrationBuilder.CreateTable(
                 name: "BillParticipants",
                 columns: table => new
@@ -829,7 +807,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            // 24. BillSettlements
             migrationBuilder.CreateTable(
                 name: "BillSettlements",
                 columns: table => new
@@ -933,7 +910,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 27. Notifications
             migrationBuilder.CreateTable(
                 name: "Notifications",
                 columns: table => new
@@ -966,7 +942,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            // 28. NotificationPreferences
             migrationBuilder.CreateTable(
                 name: "NotificationPreferences",
                 columns: table => new
@@ -990,7 +965,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 29. ChatSessions
             migrationBuilder.CreateTable(
                 name: "ChatSessions",
                 columns: table => new
@@ -1012,7 +986,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 30. QA_Items
             migrationBuilder.CreateTable(
                 name: "QA_Items",
                 columns: table => new
@@ -1029,7 +1002,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_QA_Items", x => x.QaId);
                 });
 
-            // 31. QA_Translations
             migrationBuilder.CreateTable(
                 name: "QA_Translations",
                 columns: table => new
@@ -1050,7 +1022,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // 32. ChatMessages
             migrationBuilder.CreateTable(
                 name: "ChatMessages",
                 columns: table => new
@@ -1086,7 +1057,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.SetNull);
                 });
 
-            // Indexes for all new tables
             migrationBuilder.CreateIndex(name: "IX_FinancialAccounts_UserId", table: "FinancialAccounts", column: "UserId");
             migrationBuilder.CreateIndex(name: "IX_UserContactMethods_UserId", table: "UserContactMethods", column: "UserId");
             migrationBuilder.CreateIndex(name: "IX_AuthenticationChallenges_UserId", table: "AuthenticationChallenges", column: "UserId");
@@ -1143,7 +1113,6 @@ namespace PayLense.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(name: "IX_ChatMessages_MatchedQaId", table: "ChatMessages", column: "MatchedQaId");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(name: "AppSettings");

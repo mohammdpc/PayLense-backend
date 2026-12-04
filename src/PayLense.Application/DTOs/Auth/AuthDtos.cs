@@ -3,7 +3,6 @@ using PayLense.Domain.Enums;
 
 namespace PayLense.Application.DTOs.Auth;
 
-// ---------- Requests ----------
 public class SignupRequest
 {
     [Required, RegularExpression(@"^[A-Za-z0-9._-]{3,30}$",

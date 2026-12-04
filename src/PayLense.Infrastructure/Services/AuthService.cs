@@ -21,6 +21,7 @@ public class AuthService : IAuthService
     private readonly IOtpSender _sender;
     private readonly ICardEncryptor _encryptor;
     private readonly JwtSettings _jwt;
+    private readonly OtpSettings _otpSettings;
 
     public AuthService(
         UserManager<ApplicationUser> users,
@@ -29,7 +30,8 @@ public class AuthService : IAuthService
         IOtpService otp,
         IOtpSender sender,
         ICardEncryptor encryptor,
-        IOptions<JwtSettings> jwt)
+        IOptions<JwtSettings> jwt,
+        IOptions<OtpSettings> otpSettings)
     {
         _users = users;
         _db = db;
@@ -38,9 +40,9 @@ public class AuthService : IAuthService
         _sender = sender;
         _encryptor = encryptor;
         _jwt = jwt.Value;
+        _otpSettings = otpSettings.Value;
     }
 
-    // ------------------------------------------------------------ Signup
     public async Task<MessageResponse> SignupAsync(SignupRequest r)
     {
         var cardNumber = CardValidator.Normalize(r.CardNumber);
@@ -145,13 +147,19 @@ public class AuthService : IAuthService
         }
 
         var emailCode = await _otp.GenerateAsync(user.Id, OtpPurpose.EmailConfirmation);
-        var phoneCode = await _otp.GenerateAsync(user.Id, OtpPurpose.PhoneConfirmation);
         await _sender.SendEmailAsync(email, emailCode, OtpPurpose.EmailConfirmation);
-        await _sender.SendSmsAsync(phone, phoneCode, OtpPurpose.PhoneConfirmation);
+
+        if (_otpSettings.RequirePhoneVerification)
+        {
+            var phoneCode = await _otp.GenerateAsync(user.Id, OtpPurpose.PhoneConfirmation);
+            await _sender.SendSmsAsync(phone, phoneCode, OtpPurpose.PhoneConfirmation);
+        }
 
         return new MessageResponse
         {
-            Message = "Account created. Please confirm your email and phone number using the codes we sent."
+            Message = _otpSettings.RequirePhoneVerification
+                ? "Account created. Please confirm your email and phone number using the codes we sent."
+                : "Account created. Please confirm your email using the code we sent."
         };
     }
 
@@ -227,12 +235,12 @@ public class AuthService : IAuthService
                     await _otp.GenerateAsync(user.Id, r.Purpose), r.Purpose);
                 break;
 
-            case OtpPurpose.PhoneConfirmation when !user.PhoneNumberConfirmed:
+            case OtpPurpose.PhoneConfirmation when _otpSettings.RequirePhoneVerification && !user.PhoneNumberConfirmed:
                 await _sender.SendSmsAsync(user.PhoneNumber!,
                     await _otp.GenerateAsync(user.Id, r.Purpose), r.Purpose);
                 break;
 
-            case OtpPurpose.LoginTwoFactor when user.EmailConfirmed && user.PhoneNumberConfirmed:
+            case OtpPurpose.LoginTwoFactor when user.EmailConfirmed && IsFullyVerified(user):
                 await _sender.SendEmailAsync(user.Email!,
                     await _otp.GenerateAsync(user.Id, r.Purpose), r.Purpose);
                 break;
@@ -241,7 +249,6 @@ public class AuthService : IAuthService
         return generic;
     }
 
-    // ------------------------------------------------------------ Signin
     public async Task<SigninResponse> SigninAsync(SigninRequest r)
     {
         var user = await FindByIdentifierAsync(r.Identifier)
@@ -260,8 +267,11 @@ public class AuthService : IAuthService
         }
         await _users.ResetAccessFailedCountAsync(user);
 
-        if (!user.EmailConfirmed || !user.PhoneNumberConfirmed)
-            throw new AppException("Please confirm your email and phone number first.", 403);
+        if (!IsFullyVerified(user))
+            throw new AppException(
+                _otpSettings.RequirePhoneVerification
+                    ? "Please confirm your email and phone number first."
+                    : "Please confirm your email first.", 403);
 
         var trusted = await _db.TrustedDevices.FirstOrDefaultAsync(d =>
             d.UserId == user.Id && d.DeviceIdentifier == r.DeviceId && !d.IsRevoked);
@@ -302,7 +312,6 @@ public class AuthService : IAuthService
         return await IssueTokensAsync(user, r.DeviceId, twoFaVerifiedAt: DateTime.UtcNow);
     }
 
-    // ------------------------------------------------------ Refresh / Logout
     public async Task<AuthResponse> RefreshAsync(RefreshRequest r)
     {
         var invalid = new AppException("Invalid refresh token.", 401);
@@ -344,7 +353,6 @@ public class AuthService : IAuthService
         return new MessageResponse { Message = "Logged out." };
     }
 
-    // ----------------------------------------------------------- Helpers
     private async Task<AuthResponse> IssueTokensAsync(
         ApplicationUser user, string deviceId, RefreshToken? replacing = null, DateTime? twoFaVerifiedAt = null)
     {
@@ -415,6 +423,9 @@ public class AuthService : IAuthService
         }
         await _db.SaveChangesAsync();
     }
+
+    private bool IsFullyVerified(ApplicationUser user) =>
+        user.EmailConfirmed && (!_otpSettings.RequirePhoneVerification || user.PhoneNumberConfirmed);
 
     private Task<ApplicationUser?> FindByIdentifierAsync(string identifier)
     {

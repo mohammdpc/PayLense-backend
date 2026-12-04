@@ -9,7 +9,6 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    // 1. Auth, Contacts, Sessions & Settings Tables
     public DbSet<UserContactMethod> UserContactMethods => Set<UserContactMethod>();
     public DbSet<AuthenticationChallenge> AuthenticationChallenges => Set<AuthenticationChallenge>();
     public DbSet<ContactVerificationChallenge> ContactVerificationChallenges => Set<ContactVerificationChallenge>();

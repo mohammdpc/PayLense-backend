@@ -7,8 +7,6 @@ using Microsoft.OpenApi.Models;
 using PayLense.API.Middleware;
 using PayLense.Application.Common;
 using PayLense.Infrastructure;
-using Microsoft.EntityFrameworkCore;
-using PayLense.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,7 +40,7 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
-        o.MapInboundClaims = false; // خلّي أسماء الـ claims زي ما هي (sub, email...)
+        o.MapInboundClaims = false; 
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -85,10 +83,14 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+
+var otpOpts = app.Configuration.GetSection("Otp").Get<OtpSettings>() ?? new OtpSettings();
+if (otpOpts.Sender.Equals("Smtp", StringComparison.OrdinalIgnoreCase))
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
+    var mail = app.Configuration.GetSection("Email").Get<EmailSettings>() ?? new EmailSettings();
+    if (string.IsNullOrWhiteSpace(mail.Host) || string.IsNullOrWhiteSpace(mail.FromEmail))
+        throw new InvalidOperationException(
+            "Otp:Sender is 'Smtp' but Email:Host / Email:FromEmail are not configured.");
 }
 
 app.UseMiddleware<ExceptionMiddleware>();

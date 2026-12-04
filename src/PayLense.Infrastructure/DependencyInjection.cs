@@ -34,14 +34,19 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.Configure<JwtSettings>(config.GetSection("Jwt"));
+        services.Configure<OtpSettings>(config.GetSection("Otp"));
+        services.Configure<EmailSettings>(config.GetSection("Email"));
 
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddSingleton<ICardEncryptor, CardEncryptor>();
 
-        // Mock للتطوير - بدّله بـ SMS/Email provider حقيقي بعدين
-        services.AddScoped<IOtpSender, ConsoleOtpSender>();
+        var otpSender = config["Otp:Sender"] ?? "Console";
+        if (otpSender.Equals("Smtp", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IOtpSender, SmtpOtpSender>();
+        else
+            services.AddScoped<IOtpSender, ConsoleOtpSender>();
 
         return services;
     }

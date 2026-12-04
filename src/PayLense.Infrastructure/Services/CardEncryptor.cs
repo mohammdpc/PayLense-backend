@@ -5,8 +5,6 @@ using PayLense.Application.Interfaces;
 
 namespace PayLense.Infrastructure.Services;
 
-/// AES-256-GCM. الـ key جاي من config "Encryption:Key" (Base64 لـ 32 byte).
-/// الناتج: Base64( nonce[12] + tag[16] + ciphertext )
 public class CardEncryptor : ICardEncryptor
 {
     private const int NonceSize = 12;
