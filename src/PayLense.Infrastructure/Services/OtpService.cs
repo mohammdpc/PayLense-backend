@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using PayLense.Application.Common;
 using PayLense.Application.Interfaces;
 using PayLense.Domain.Entities;
 using PayLense.Domain.Enums;
@@ -16,8 +18,13 @@ public class OtpService : IOtpService
     private const int ResendCooldownSeconds = 60;
 
     private readonly AppDbContext _db;
+    private readonly OtpSettings _settings;
 
-    public OtpService(AppDbContext db) => _db = db;
+    public OtpService(AppDbContext db, IOptions<OtpSettings> settings)
+    {
+        _db = db;
+        _settings = settings.Value;
+    }
 
     public async Task<string> GenerateAsync(string userId, OtpPurpose purpose)
     {
@@ -31,13 +38,14 @@ public class OtpService : IOtpService
         if (last != null && last.CreatedAt > now.AddSeconds(-ResendCooldownSeconds))
             throw new AppException("Please wait a minute before requesting a new code.", 429);
 
-        // بطّل أي كود قديم لسه شغال
         var active = await _db.OtpCodes
             .Where(o => o.UserId == userId && o.Purpose == purpose && o.ConsumedAt == null)
             .ToListAsync();
         foreach (var o in active) o.ConsumedAt = now;
 
-        var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+        var code = purpose == OtpPurpose.PhoneConfirmation && !string.IsNullOrEmpty(_settings.FixedPhoneCode)
+            ? _settings.FixedPhoneCode
+            : RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
 
         _db.OtpCodes.Add(new OtpCode
         {

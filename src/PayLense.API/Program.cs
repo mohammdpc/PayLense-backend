@@ -30,7 +30,6 @@ builder.Services
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// ---------- JWT ----------
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
           ?? throw new InvalidOperationException("Jwt section is missing.");
 if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
@@ -85,6 +84,12 @@ var app = builder.Build();
 
 
 var otpOpts = app.Configuration.GetSection("Otp").Get<OtpSettings>() ?? new OtpSettings();
+if (!string.IsNullOrEmpty(otpOpts.FixedPhoneCode))
+{
+    if (otpOpts.FixedPhoneCode.Length != 6 || !otpOpts.FixedPhoneCode.All(char.IsDigit))
+        throw new InvalidOperationException("Otp:FixedPhoneCode must be exactly 6 digits (or empty).");
+    app.Logger.LogWarning("Phone OTP is using a FIXED code (Otp:FixedPhoneCode). Temporary - remove once an SMS provider is added.");
+}
 if (otpOpts.Sender.Equals("Smtp", StringComparison.OrdinalIgnoreCase))
 {
     var mail = app.Configuration.GetSection("Email").Get<EmailSettings>() ?? new EmailSettings();
