@@ -114,7 +114,8 @@ Swagger is available at `/swagger` in the Development environment only.
 | `Jwt:AccessTokenMinutes` / `Jwt:RefreshTokenDays` | Token lifetimes (default 30 min / 7 days) |
 | `Encryption:Key` | Base64 key used to encrypt card numbers |
 | `Otp:Sender` | `Smtp` (send real emails) or `Console` (print the code to the log) |
-| `Otp:RequirePhoneVerification` | `false` by default. Set `true` only after an SMS provider is added |
+| `Otp:RequirePhoneVerification` | `true`: phone confirmation is required to sign in |
+| `Otp:FixedPhoneCode` | Temporary fixed 6-digit phone code (`123456`). Leave empty once a real SMS provider is added |
 | `Email:Host`, `Email:Port`, `Email:EnableSsl` | SMTP server |
 | `Email:Username`, `Email:Password` | SMTP credentials |
 | `Email:FromEmail`, `Email:FromName` | Sender address and display name |
@@ -128,9 +129,9 @@ In **Azure App Service**, set these as environment variables using double unders
 - The OTP is a **random 6-digit code**, valid for 5 minutes, with 5 attempts max and a 60-second resend cooldown.
 - In **Production**, `Otp:Sender=Smtp` sends the code by email. The app **fails at startup** if `Email:Host` or `Email:FromEmail` is missing.
 - In **Development**, `Otp:Sender=Console` prints the code in the console instead of sending an email.
-- Phone verification is **disabled** for now, since there is no SMS provider. Sign up sends an email code only, and sign in requires a confirmed email.
+- Phone confirmation is **required**, but there is no SMS provider yet, so the phone code is a **temporary fixed code** (`Otp:FixedPhoneCode`, default `123456`). The email code stays random. Remove `FixedPhoneCode` and add an SMS sender when ready.
 
-Typical flow: `signup` → `verify-email` → `signin` → (`signin/verify-2fa` on a new device) → `refresh` → `logout`.
+Typical flow: `signup` → `verify-email` + `verify-phone` → `signin` → (`signin/verify-2fa` on a new device) → `refresh` → `logout`.
 
 Full request/response details are in [`docs/API_ENDPOINTS.md`](docs/API_ENDPOINTS.md).
 
