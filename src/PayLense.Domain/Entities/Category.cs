@@ -13,4 +13,5 @@ public class Category
     public ICollection<Bill> Bills { get; set; } = new List<Bill>();
     public ICollection<Receipt> Receipts { get; set; } = new List<Receipt>();
     public ICollection<Receipt> SuggestedReceipts { get; set; } = new List<Receipt>();
+    public ICollection<ParentalControlLimit> ParentalControlLimits { get; set; } = new List<ParentalControlLimit>();
 }

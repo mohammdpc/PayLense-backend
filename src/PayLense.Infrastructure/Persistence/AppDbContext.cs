@@ -58,6 +58,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<QaItem> QaItems => Set<QaItem>();
     public DbSet<QaTranslation> QaTranslations => Set<QaTranslation>();
 
+    // 9. Parental Controls
+    public DbSet<ParentalRelationship> ParentalRelationships => Set<ParentalRelationship>();
+    public DbSet<ParentalControlPermission> ParentalControlPermissions => Set<ParentalControlPermission>();
+    public DbSet<ParentalControlLimit> ParentalControlLimits => Set<ParentalControlLimit>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -811,6 +816,75 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
             e.HasOne(x => x.QaItem).WithMany(q => q.Translations)
                 .HasForeignKey(x => x.QaId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // --------------------------------------------------------------------
+        // 33. ParentalRelationships
+        // --------------------------------------------------------------------
+        builder.Entity<ParentalRelationship>(e =>
+        {
+            e.ToTable("ParentalRelationships", t =>
+                t.HasCheckConstraint("CK_ParentalRelationships_Status", "[Status] IN ('Pending', 'Active', 'Rejected', 'Revoked')"));
+            e.HasKey(x => x.RelationshipId);
+            e.Property(x => x.RelationshipId).HasDefaultValueSql("NEWID()");
+            e.Property(x => x.GuardianUserId).IsRequired();
+            e.Property(x => x.ChildUserId).IsRequired();
+            e.Property(x => x.Status).HasColumnType("varchar(20)").HasMaxLength(20).IsRequired();
+            e.Property(x => x.RequestedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            e.HasIndex(x => x.GuardianUserId);
+            e.HasIndex(x => x.ChildUserId);
+
+            e.HasOne<ApplicationUser>().WithMany()
+                .HasForeignKey(x => x.GuardianUserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ApplicationUser>().WithMany()
+                .HasForeignKey(x => x.ChildUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // --------------------------------------------------------------------
+        // 34. ParentalControlPermissions
+        // --------------------------------------------------------------------
+        builder.Entity<ParentalControlPermission>(e =>
+        {
+            e.ToTable("ParentalControlPermissions");
+            e.HasKey(x => x.RelationshipId);
+            e.Property(x => x.CanViewTransactions).HasDefaultValue(false);
+            e.Property(x => x.CanManageLimits).HasDefaultValue(false);
+            e.Property(x => x.CanRestrictTransfers).HasDefaultValue(false);
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            e.HasOne(x => x.Relationship).WithOne(r => r.Permissions)
+                .HasForeignKey<ParentalControlPermission>(x => x.RelationshipId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // --------------------------------------------------------------------
+        // 35. ParentalControlLimits
+        // --------------------------------------------------------------------
+        builder.Entity<ParentalControlLimit>(e =>
+        {
+            e.ToTable("ParentalControlLimits", t =>
+            {
+                t.HasCheckConstraint("CK_ParentalControlLimits_LimitType", "[LimitType] IN ('Spending', 'Transfer')");
+                t.HasCheckConstraint("CK_ParentalControlLimits_LimitAmount", "[LimitAmount] > 0");
+                t.HasCheckConstraint("CK_ParentalControlLimits_PeriodType", "[PeriodType] IN ('Daily', 'Weekly', 'Monthly')");
+            });
+            e.HasKey(x => x.LimitId);
+            e.Property(x => x.LimitId).HasDefaultValueSql("NEWID()");
+            e.Property(x => x.LimitType).HasColumnType("varchar(30)").HasMaxLength(30).IsRequired();
+            e.Property(x => x.LimitAmount).HasPrecision(18, 2).IsRequired();
+            e.Property(x => x.Currency).HasColumnType("char(3)").HasMaxLength(3).IsRequired();
+            e.Property(x => x.PeriodType).HasColumnType("varchar(20)").HasMaxLength(20).IsRequired();
+            e.Property(x => x.IsActive).HasDefaultValue(true);
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+            e.HasIndex(x => x.RelationshipId);
+            e.HasIndex(x => x.CategoryId);
+
+            e.HasOne(x => x.Relationship).WithMany(r => r.Limits)
+                .HasForeignKey(x => x.RelationshipId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Category).WithMany(c => c.ParentalControlLimits)
+                .HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }
